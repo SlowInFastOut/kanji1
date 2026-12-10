@@ -8,6 +8,11 @@ import { speakKey, unlockSpeech, VOICE_CREDIT } from '../lib/speech';
 import { voiceKey } from '../data/voiceLines';
 
 
+/** 画数ごとのグループ（[画数, 字の一覧]） */
+const STROKE_GROUPS: [number, typeof KANJI_LIST][] = [...new Set(KANJI_LIST.map((k) => k.strokeCount))]
+  .sort((a, b) => a - b)
+  .map((n) => [n, KANJI_LIST.filter((k) => k.strokeCount === n)]);
+
 export function HomeScreen({
   partner,
   onPartner,
@@ -106,38 +111,47 @@ export function HomeScreen({
           </button>
         </>
       ) : (
-        <section className="w-full max-w-4xl rounded-3xl bg-white p-6 shadow-sm">
-          <div className="mb-4 text-center text-2xl font-bold text-stone-500">
+        <section className="flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-3xl bg-white p-5 shadow-sm">
+          <div className="mb-3 text-center text-2xl font-bold text-stone-500">
             れんしゅうする もじを {SET_SIZE}つ えらんでね（{picked.length}/{SET_SIZE}）
           </div>
-          <div className="grid grid-cols-5 gap-3">
-            {KANJI_LIST.map((k) => {
-              const order = picked.indexOf(k.char);
-              const sel = order >= 0;
-              return (
-                <button
-                  key={k.char}
-                  type="button"
-                  onClick={() => toggle(k.char)}
-                  className="relative flex flex-col items-center rounded-2xl border-4 py-2"
-                  style={{ borderColor: sel ? partner.color : '#f5f5f4', background: sel ? partner.light : '#fafaf9' }}
-                >
-                  <span className="font-kyokasho text-6xl text-stone-700">{k.char}</span>
-                  <span className="text-base text-stone-500">{k.reading}</span>
-                  <span className="text-xs text-stone-400">{k.strokes.length}かく</span>
-                  {sel && (
-                    <span
-                      className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-white"
-                      style={{ background: partner.color }}
-                    >
-                      {order + 1}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+          {/* 画数ごとに並べる。数が多いので この中だけ スクロールできる */}
+          <div className="allow-scroll min-h-0 flex-1 pr-1">
+            {STROKE_GROUPS.map(([n, list]) => (
+              <div key={n} className="mb-3">
+                <div className="mb-1.5 text-base font-bold text-stone-400">{n}かく</div>
+                <div className="grid grid-cols-8 gap-2">
+                  {list.map((k) => {
+                    const order = picked.indexOf(k.char);
+                    const sel = order >= 0;
+                    const done = (stats[k.char] ?? 0) > 0;
+                    return (
+                      <button
+                        key={k.char}
+                        type="button"
+                        onClick={() => toggle(k.char)}
+                        className="relative flex flex-col items-center rounded-2xl border-4 py-1"
+                        style={{ borderColor: sel ? partner.color : '#f5f5f4', background: sel ? partner.light : '#fafaf9' }}
+                      >
+                        <span className="font-kyokasho text-5xl leading-tight text-stone-700">{k.char}</span>
+                        <span className="text-sm text-stone-500">{k.reading}</span>
+                        {done && <span className="absolute left-1 top-0.5 text-sm">⭐</span>}
+                        {sel && (
+                          <span
+                            className="absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold text-white"
+                            style={{ background: partner.color }}
+                          >
+                            {order + 1}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="mt-5 flex justify-center gap-4">
+          <div className="mt-4 flex shrink-0 justify-center gap-4">
             <button
               type="button"
               onClick={() => {
@@ -163,7 +177,13 @@ export function HomeScreen({
           </div>
         </section>
       )}
-      {VOICE_CREDIT && <div className="absolute bottom-2 right-4 text-xs text-stone-400">音声：{VOICE_CREDIT}</div>}
+      <div className="absolute bottom-2 right-4 text-xs text-stone-400">
+        筆順データ：
+        <a href="http://kanjivg.tagaini.net" target="_blank" rel="noreferrer" className="underline">
+          KanjiVG
+        </a>
+        （CC BY-SA 3.0）{VOICE_CREDIT && <>　音声：{VOICE_CREDIT}</>}
+      </div>
     </div>
   );
 }

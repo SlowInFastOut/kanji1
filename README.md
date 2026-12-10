@@ -7,6 +7,7 @@
 - マグネット吸着：キャンバス幅の約14%（ふつう：9%）までズレても線に吸いつく／指を離しても続きから
 - 88% まで進めば自動でゴール
 - 1セット3文字 → ごほうびアイテムが「マイワールド」に増えていく
+- 収録：小学1年で習う漢字のうち4画以上の **58字**（3画以下の22字は未収録）
 
 ## 開発
 
@@ -22,14 +23,15 @@ npm run build    # 型チェック + ビルド（dist/）
 
 ```
 src/
-  data/kanjiData.ts      漢字データ（0〜100座標のストローク・読み・ヒント・ごほうびID）← 拡張はここ
+  data/kanjiData.ts      漢字の読み・ヒント・ごほうびID・画数 ← 字を足すときはここ
+  data/kanjiStrokes.ts   筆順ストローク（KanjiVG から自動生成・CC BY-SA 3.0）
   data/partners.ts       相棒5種（色・軌跡の種類・ゴールアイコン）
   data/rewards.ts        ごほうびアイテム
   lib/geometry.ts        パスの補間・長さ・射影（吸着判定の計算）
-  lib/kanjivg.ts         KanjiVG の SVG → ストローク点列 変換（80字への拡張用）
   lib/sound.ts           Web Audio のシンセ効果音
   lib/speech.ts          読み上げ（public/voice の音声ファイルを再生／無い言葉だけ端末の音声）
   data/voiceLines.ts     読み上げる言葉の一覧
+scripts/kanjivg_to_ts.py   KanjiVG の SVG → kanjiStrokes.ts 変換
 scripts/generate-voice.ts  VOICEVOX で音声ファイルを作るスクリプト
 public/voice/          読み上げ音声（VOICEVOX:冥鳴ひまり）
   lib/storage.ts         設定・進捗の localStorage 保存
@@ -39,9 +41,22 @@ public/voice/          読み上げ音声（VOICEVOX:冥鳴ひまり）
 
 ## 漢字の追加方法
 
-`src/data/kanjiData.ts` の `KANJI_LIST` に同じ形式で追加し、`src/data/rewards.ts` にごほうびを追加します。
-KanjiVG（CC BY-SA 3.0）を使う場合は `src/lib/kanjivg.ts` の `kanjiVgToStrokes()` で点列を作れます
-（その場合はライセンス表記を追加してください）。
+1. [KanjiVG](https://github.com/KanjiVG/kanjivg) の `kanji/<5桁16進>.svg`（例：一 → `04e00.svg`）を1つのフォルダに集める
+2. `src/data/kanjiData.ts` の `KANJI_LIST` に1行追加し、`src/data/rewards.ts` にごほうびを追加
+3. ストロークを作り直す（3つめの引数は収録する字をすべて並べた文字列）
+
+```bash
+python3 scripts/kanjivg_to_ts.py <SVGフォルダ> src/data/kanjiStrokes.ts "火水犬…"
+```
+
+4. `?check` の画面で、番号・書き始め・向きが教科書の筆順と合っているか確認する
+   （KanjiVG は日本の筆順ですが、念のため。例：「王」「青」は縦画が2画目、「右」はノが先・「左」は横が先）
+5. 下の手順で読み上げ音声を作り直す
+
+## ライセンス・クレジット
+
+- 筆順データ（`src/data/kanjiStrokes.ts`）：[KanjiVG](http://kanjivg.tagaini.net)（Copyright (C) Ulrich Apel）を変換したもので、**CC BY-SA 3.0** で配布します
+- 読み上げ音声（`public/voice/`）：VOICEVOX:冥鳴ひまり
 
 ## 読み上げ音声（VOICEVOX）
 
