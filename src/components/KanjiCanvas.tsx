@@ -314,7 +314,7 @@ export function KanjiCanvas({ kanji, partner, settings, demoToken, onStrokeDone,
           <g key={hintKey} className={hintKey ? 'anim-hint' : undefined}>
             {hintKey > 0 && <circle r={7} fill="none" stroke="#f59e0b" strokeWidth={1.3} className="anim-ring" />}
             <circle r={6.6} fill="#fff" stroke={partner.color} strokeWidth={1.3} />
-            <PartnerGlyph partner={partner} size={8.4} />
+            <PartnerGlyph partner={partner} size={11} />
           </g>
         </g>
       )}
@@ -430,7 +430,7 @@ function DemoLayer({ paths, demo, partner }: { paths: PathInfo[]; demo: { i: num
       })}
       <g transform={`translate(${pos.x},${pos.y})`}>
         <circle r={6} fill="#fff" stroke={partner.color} strokeWidth={1.2} />
-        <PartnerGlyph partner={partner} size={7.6} />
+        <PartnerGlyph partner={partner} size={10} />
       </g>
     </g>
   );

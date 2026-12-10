@@ -11,14 +11,20 @@ export function configureSound(opts: { enabled: boolean; calm: boolean }) {
   volume = opts.calm ? 0.55 : 1;
 }
 
+/** 共有の AudioContext（効果音と音声ファイルの再生で共用）。無ければ作る */
+export function getAudioContext(): AudioContext | null {
+  if (!ctx) {
+    const AC =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
+  return ctx;
+}
+
 export function unlockAudio() {
   try {
-    if (!ctx) {
-      const AC =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-    }
+    if (!getAudioContext() || !ctx) return;
     if (ctx.state === 'suspended') void ctx.resume();
     // iOS 用: 無音を1回鳴らしてアンロック
     const buf = ctx.createBuffer(1, 1, 22050);

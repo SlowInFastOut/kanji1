@@ -5,7 +5,8 @@ import { KANJI_MAP, type KanjiData } from '../data/kanjiData';
 import type { Partner } from '../data/partners';
 import { REWARDS } from '../data/rewards';
 import { playKanjiComplete, playPop } from '../lib/sound';
-import { speak } from '../lib/speech';
+import { preloadVoice, speakKey } from '../lib/speech';
+import { voiceKey, voiceText } from '../data/voiceLines';
 import type { Settings } from '../lib/storage';
 
 export function PracticeScreen({
@@ -33,15 +34,19 @@ export function PracticeScreen({
   const k = kanjis[idx];
   const isLast = idx === kanjis.length - 1;
 
+  useEffect(() => {
+    preloadVoice(kanjis.flatMap((x) => [voiceKey.reading(x), voiceKey.done(x)]));
+  }, [kanjis]);
+
   // 新しい文字が出たら読みを読み上げ
   useEffect(() => {
-    const t = window.setTimeout(() => speak(k.speak ?? k.reading), 350);
+    const t = window.setTimeout(() => speakKey(voiceKey.reading(k), voiceText.reading(k)), 350);
     return () => window.clearTimeout(t);
   }, [k]);
 
   const handleComplete = () => {
     playKanjiComplete();
-    speak(`${k.speak ?? k.reading}。 できたね！`);
+    void speakKey(voiceKey.done(k), voiceText.done(k));
     onEarn(k);
     setCelebrate(true);
   };
@@ -109,7 +114,7 @@ export function PracticeScreen({
           <button
             type="button"
             aria-label="よみを きく"
-            onClick={() => speak(k.speak ?? k.reading)}
+            onClick={() => void speakKey(voiceKey.reading(k), voiceText.reading(k))}
             className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-3xl shadow"
             style={{ background: partner.light }}
           >

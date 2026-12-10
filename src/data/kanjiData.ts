@@ -224,7 +224,7 @@ export const KANJI_MAP: Record<string, KanjiData> = Object.fromEntries(
 );
 
 // 開発時のデータ検証：画数が正しいか
-if (import.meta.env.DEV) {
+if (import.meta.env?.DEV) {
   for (const k of KANJI_LIST) {
     if (k.strokes.length !== k.strokeCount) {
       console.error(`[kanjiData] ${k.char}: 画数が一致しません (${k.strokes.length} / ${k.strokeCount})`);

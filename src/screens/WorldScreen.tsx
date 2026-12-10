@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { REWARDS } from '../data/rewards';
 import { playPop, playTap } from '../lib/sound';
-import { speak } from '../lib/speech';
+import { speakKey } from '../lib/speech';
+import { voiceKey } from '../data/voiceLines';
 import type { WorldItem } from '../lib/storage';
 
 const COLS = 10;
@@ -70,7 +71,7 @@ export function WorldScreen({
                 onClick={() => {
                   if (!reward || !entry) return;
                   playTap(entry.index);
-                  speak(reward.name);
+                  void speakKey(voiceKey.reward(reward.id), reward.name);
                   setTapped((t) => ({ cell, n: (t?.n ?? 0) + 1 }));
                 }}
                 className="grass-tile relative flex items-center justify-center"

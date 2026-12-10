@@ -28,7 +28,10 @@ src/
   lib/geometry.ts        パスの補間・長さ・射影（吸着判定の計算）
   lib/kanjivg.ts         KanjiVG の SVG → ストローク点列 変換（80字への拡張用）
   lib/sound.ts           Web Audio のシンセ効果音
-  lib/speech.ts          Web Speech API（ja-JP）読み上げ
+  lib/speech.ts          読み上げ（public/voice の音声ファイルを再生／無い言葉だけ端末の音声）
+  data/voiceLines.ts     読み上げる言葉の一覧
+scripts/generate-voice.ts  VOICEVOX で音声ファイルを作るスクリプト
+public/voice/          読み上げ音声（VOICEVOX:冥鳴ひまり）
   lib/storage.ts         設定・進捗の localStorage 保存
   components/KanjiCanvas.tsx   書き順レール本体（入力・吸着・軌跡・おてほん）
   screens/               ホーム／練習／マイワールド／筆順チェック
@@ -39,6 +42,17 @@ src/
 `src/data/kanjiData.ts` の `KANJI_LIST` に同じ形式で追加し、`src/data/rewards.ts` にごほうびを追加します。
 KanjiVG（CC BY-SA 3.0）を使う場合は `src/lib/kanjivg.ts` の `kanjiVgToStrokes()` で点列を作れます
 （その場合はライセンス表記を追加してください）。
+
+## 読み上げ音声（VOICEVOX）
+
+読み上げは [VOICEVOX](https://voicevox.hiroshiba.jp/) の「冥鳴ひまり」で作った音声ファイルです（クレジット：**VOICEVOX:冥鳴ひまり**。アプリのホーム画面にも表示）。
+音声ファイルが無い言葉は、端末の読み上げ機能で読みます。
+
+漢字・相棒・ごほうびを追加したら、VOICEVOX エンジン（`http://127.0.0.1:50021`）を起動して次を実行すると、音声を作り直せます（数字は話者ID。14＝冥鳴ひまり）。
+
+```bash
+node --experimental-strip-types scripts/generate-voice.ts 14
+```
 
 ## GitHub Pages で公開
 
